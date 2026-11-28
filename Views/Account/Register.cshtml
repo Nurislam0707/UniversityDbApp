@@ -1,0 +1,170 @@
+@model UniversityDbApp.ViewModels.RegisterViewModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Тіркелу | UniversityDbApp</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 32px;
+            width: 100%;
+            max-width: 440px;
+            border-radius: 16px;
+            box-shadow: 0 8px 30px #00000015;
+        }
+
+        h1 {
+            text-align: center;
+            color: #0f172a;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            margin-bottom: 6px;
+            font-weight: bold;
+            color: #334155;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        input:focus {
+            outline: 2px solid #2563eb;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 24px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .error {
+            color: #dc2626;
+            font-size: 13px;
+        }
+
+        .hint {
+            font-size: 12px;
+            color: #64748b;
+            line-height: 1.5;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+
+        a {
+            color: #2563eb;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Тіркелу</h1>
+
+    <p class="subtitle">UniversityDbApp</p>
+
+    <form asp-controller="Account"
+          asp-action="Register"
+          method="post">
+
+        <div asp-validation-summary="ModelOnly"
+             class="error"></div>
+
+        <label asp-for="FirstName"></label>
+        <input asp-for="FirstName"
+               placeholder="Атыңызды енгізіңіз">
+        <span asp-validation-for="FirstName"
+              class="error"></span>
+
+        <label asp-for="LastName"></label>
+        <input asp-for="LastName"
+               placeholder="Тегіңізді енгізіңіз">
+        <span asp-validation-for="LastName"
+              class="error"></span>
+
+        <label asp-for="Email"></label>
+        <input asp-for="Email"
+               placeholder="example@mail.kz">
+        <span asp-validation-for="Email"
+              class="error"></span>
+
+        <label asp-for="Password"></label>
+        <input asp-for="Password"
+               autocomplete="new-password"
+               placeholder="Құпиясөз енгізіңіз">
+        <span asp-validation-for="Password"
+              class="error"></span>
+
+        <p class="hint">
+            Кемінде 8 таңба, бас және кіші әріп,
+            сан және арнайы таңба болуы керек.
+        </p>
+
+        <label asp-for="ConfirmPassword"></label>
+        <input asp-for="ConfirmPassword"
+               autocomplete="new-password"
+               placeholder="Құпиясөзді қайталаңыз">
+        <span asp-validation-for="ConfirmPassword"
+              class="error"></span>
+
+        <button type="submit">Тіркелу</button>
+
+    </form>
+
+    <div class="footer">
+        Аккаунтыңыз бар ма?
+        <a href="/Account/Login">Жүйеге кіру</a>
+    </div>
+
+</div>
+
+</body>
+</html>

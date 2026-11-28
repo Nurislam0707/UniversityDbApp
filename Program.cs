@@ -1,5 +1,7 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using UniversityDbApp.Data;
+using UniversityDbApp.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -11,13 +13,47 @@ var connectionString = builder.Configuration
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(connectionString));
 
-// MVC және Razor Views қызметтерін қосу
+// Identity жүйесін қосу
+builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
+{
+    options.Password.RequiredLength = 8;
+    options.Password.RequireDigit = true;
+    options.Password.RequireUppercase = true;
+    options.Password.RequireLowercase = true;
+    options.Password.RequireNonAlphanumeric = true;
+
+    options.User.RequireUniqueEmail = true;
+
+    options.Lockout.MaxFailedAccessAttempts = 5;
+    options.Lockout.DefaultLockoutTimeSpan =
+        TimeSpan.FromMinutes(5);
+})
+.AddEntityFrameworkStores<AppDbContext>()
+.AddDefaultTokenProviders();
+
+// Cookie баптаулары
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Account/Login";
+    options.AccessDeniedPath = "/Account/AccessDenied";
+    options.Cookie.HttpOnly = true;
+});
+
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
 
+// Рөлдерді автоматты түрде құру
+await IdentitySeeder.SeedRolesAsync(app.Services);
+
+// Admin аккаунтын автоматты түрде құру
+await IdentitySeeder.SeedAdminAsync(app.Services);
+
 app.UseStaticFiles();
 app.UseRouting();
+
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapGet("/", () =>
     "UniversityDbApp: EF Core және SQL Server жобасы");
@@ -40,9 +76,9 @@ app.MapGet("/teachers", async (AppDbContext db) =>
         })
         .ToListAsync());
 
-// MVC контроллерлеріне маршрут қосу
+// MVC маршруттары
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Teachers}/{action=Create}/{id?}");
+    pattern: "{controller}/{action=Index}/{id?}");
 
 app.Run();
