@@ -62,7 +62,8 @@ app.MapGet("/departments", async (AppDbContext db) =>
     await db.Departments
         .AsNoTracking()
         .Select(d => new { d.Id, d.Name })
-        .ToListAsync());
+        .ToListAsync())
+    .RequireAuthorization();
 
 app.MapGet("/teachers", async (AppDbContext db) =>
     await db.Teachers
@@ -74,7 +75,8 @@ app.MapGet("/teachers", async (AppDbContext db) =>
             t.Subject,
             t.DepartmentId
         })
-        .ToListAsync());
+        .ToListAsync())
+    .RequireAuthorization();
 
 // MVC маршруттары
 app.MapControllerRoute(

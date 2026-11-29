@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -7,6 +8,7 @@ using UniversityDbApp.ViewModels;
 
 namespace UniversityDbApp.Controllers;
 
+[Authorize]
 public class TeachersController : Controller
 {
     private readonly AppDbContext _db;

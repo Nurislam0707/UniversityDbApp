@@ -136,3 +136,31 @@ Admin аккаунты сәтті құрылды.
 ### GitHub
 
 https://github.com/Nurislam0707/UniversityDbApp
+## Week 5 - Security corrections
+
+- Added [Authorize] to TeachersController.
+- Protected /teachers and /departments using RequireAuthorization().
+- Anonymous users cannot access protected routes.
+
+### Regression and security tests
+
+| Test | Result |
+|---|---|
+| Anonymous GET /teachers | PASS |
+| Anonymous GET /departments | PASS |
+| Anonymous GET /Teachers/Create | PASS |
+| Anonymous POST /Teachers/Create | PASS |
+| Authenticated GET /teachers | PASS |
+| Authenticated GET /departments | PASS |
+| Authenticated GET /Teachers/Create | PASS |
+| Authenticated teacher creation | PASS |
+| Teacher saved to database | PASS |
+| Student registration and login | PASS |
+| Student delete button hidden | PASS |
+| Student direct POST Delete denied | PASS |
+| Admin login | PASS |
+| Admin student deletion | PASS |
+
+All listed regression tests passed.
+Teacher creation requires authentication.
+Student deletion requires the Admin role.
