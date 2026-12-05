@@ -1,4 +1,4 @@
-@model UniversityDbApp.ViewModels.RegisterViewModel
+﻿@model UniversityDbApp.ViewModels.RegisterViewModel
 @addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
 
 <!DOCTYPE html>
@@ -113,7 +113,7 @@
 
     <form asp-controller="Account"
           asp-action="Register"
-          method="post">
+          method="post" enctype="multipart/form-data">
 
         <div asp-validation-summary="ModelOnly"
              class="error"></div>
@@ -130,7 +130,13 @@
         <span asp-validation-for="LastName"
               class="error"></span>
 
-        <label asp-for="Email"></label>
+        <label asp-for="Specialty"></label>
+        <input asp-for="Specialty"
+               placeholder="Мамандығыңызды енгізіңіз">
+        <span asp-validation-for="Specialty"
+              class="error"></span>
+
+<label asp-for="Email"></label>
         <input asp-for="Email"
                placeholder="example@mail.kz">
         <span asp-validation-for="Email"
@@ -154,6 +160,21 @@
                placeholder="Құпиясөзді қайталаңыз">
         <span asp-validation-for="ConfirmPassword"
               class="error"></span>
+
+
+        <label asp-for="ProfileImage"></label>
+
+        <input asp-for="ProfileImage"
+               type="file"
+               accept="image/jpeg,image/png">
+
+        <span asp-validation-for="ProfileImage"
+              class="error"></span>
+
+        <p class="hint">
+            JPG, JPEG немесе PNG.
+            Максималды көлемі: 2 МБ.
+        </p>
 
         <button type="submit">Тіркелу</button>
 

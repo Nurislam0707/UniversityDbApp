@@ -248,6 +248,45 @@ namespace UniversityDbApp.Migrations
                     b.ToTable("Departments");
                 });
 
+            modelBuilder.Entity("UniversityDbApp.Models.Student", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ApplicationUserId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("FirstName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("LastName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("ProfileImagePath")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<string>("Specialty")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApplicationUserId")
+                        .IsUnique()
+                        .HasFilter("[ApplicationUserId] IS NOT NULL");
+
+                    b.ToTable("Students");
+                });
+
             modelBuilder.Entity("UniversityDbApp.Models.Teacher", b =>
                 {
                     b.Property<int>("Id")
@@ -325,6 +364,16 @@ namespace UniversityDbApp.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("UniversityDbApp.Models.Student", b =>
+                {
+                    b.HasOne("UniversityDbApp.Models.ApplicationUser", "ApplicationUser")
+                        .WithOne()
+                        .HasForeignKey("UniversityDbApp.Models.Student", "ApplicationUserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("ApplicationUser");
                 });
 
             modelBuilder.Entity("UniversityDbApp.Models.Teacher", b =>

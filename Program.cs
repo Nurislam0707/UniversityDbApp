@@ -1,3 +1,4 @@
+﻿using UniversityDbApp.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using UniversityDbApp.Data;
@@ -38,6 +39,8 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.AccessDeniedPath = "/Account/AccessDenied";
     options.Cookie.HttpOnly = true;
 });
+
+builder.Services.AddScoped<ProfileImageService>();
 
 builder.Services.AddControllersWithViews();
 

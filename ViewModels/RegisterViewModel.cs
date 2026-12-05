@@ -1,3 +1,4 @@
+﻿using Microsoft.AspNetCore.Http;
 using System.ComponentModel.DataAnnotations;
 
 namespace UniversityDbApp.ViewModels;
@@ -13,6 +14,11 @@ public class RegisterViewModel
     [StringLength(100)]
     [Display(Name = "Тегі")]
     public string LastName { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Мамандығыңызды енгізіңіз")]
+    [StringLength(150)]
+    [Display(Name = "Мамандығы")]
+    public string Specialty { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Email енгізіңіз")]
     [EmailAddress(ErrorMessage = "Email форматы дұрыс емес")]
@@ -33,4 +39,7 @@ public class RegisterViewModel
         ErrorMessage = "Құпиясөздер сәйкес келмейді")]
     [Display(Name = "Құпиясөзді қайталау")]
     public string ConfirmPassword { get; set; } = string.Empty;
+
+    [Display(Name = "Профиль суреті")]
+    public IFormFile? ProfileImage { get; set; }
 }

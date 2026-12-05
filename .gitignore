@@ -3,3 +3,5 @@ obj/
 .vs/
 .vscode/
 appsettings.Development.json
+
+App_Data/

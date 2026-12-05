@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using UniversityDbApp.Models;
 
@@ -15,6 +15,8 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<Department> Departments => Set<Department>();
 
     public DbSet<Teacher> Teachers => Set<Teacher>();
+
+    public DbSet<Student> Students => Set<Student>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -40,5 +42,16 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
             .WithMany(x => x.Teachers)
             .HasForeignKey(x => x.DepartmentId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Student>()
+            .HasOne(x => x.ApplicationUser)
+            .WithOne()
+            .HasForeignKey<Student>(x => x.ApplicationUserId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        modelBuilder.Entity<Student>()
+            .HasIndex(x => x.ApplicationUserId)
+            .IsUnique()
+            .HasFilter("[ApplicationUserId] IS NOT NULL");
     }
 }

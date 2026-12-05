@@ -1,0 +1,155 @@
+﻿@model UniversityDbApp.ViewModels.StudentCreateViewModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Студент қосу</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #0f172a;
+        }
+
+        header {
+            background: #0f172a;
+            color: white;
+            padding: 20px 30px;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .card {
+            max-width: 520px;
+            margin: 40px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 14px;
+            box-shadow: 0 5px 20px #00000010;
+        }
+
+        h1 {
+            margin-top: 0;
+            font-size: 26px;
+        }
+
+        .field {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+        }
+
+        .error {
+            color: #dc2626;
+            font-size: 14px;
+        }
+
+        .hint {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            padding: 13px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .back {
+            color: #475569;
+            text-decoration: none;
+            margin-left: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>UniversityDbApp | Admin</header>
+
+<div class="card">
+
+    <h1>Студент қосу</h1>
+
+    <form asp-controller="Students"
+          asp-action="Create"
+          method="post"
+          enctype="multipart/form-data">
+
+        <div asp-validation-summary="ModelOnly"
+             class="error"></div>
+
+        <div class="field">
+            <label asp-for="FirstName"></label>
+            <input asp-for="FirstName">
+            <span asp-validation-for="FirstName"
+                  class="error"></span>
+        </div>
+
+        <div class="field">
+            <label asp-for="LastName"></label>
+            <input asp-for="LastName">
+            <span asp-validation-for="LastName"
+                  class="error"></span>
+        </div>
+
+        <div class="field">
+            <label asp-for="Specialty"></label>
+            <input asp-for="Specialty">
+            <span asp-validation-for="Specialty"
+                  class="error"></span>
+        </div>
+
+        <div class="field">
+            <label asp-for="ProfileImage"></label>
+
+            <input asp-for="ProfileImage"
+                   type="file"
+                   accept="image/jpeg,image/png">
+
+            <p class="hint">
+                JPG, JPEG, PNG. Максимум 2 МБ.
+            </p>
+
+            <span asp-validation-for="ProfileImage"
+                  class="error"></span>
+        </div>
+
+        <button type="submit">Сақтау</button>
+
+        <a asp-action="Index" class="back">
+            Артқа қайту
+        </a>
+
+    </form>
+
+</div>
+
+</body>
+</html>

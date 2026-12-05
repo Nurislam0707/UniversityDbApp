@@ -1,6 +1,9 @@
+﻿using UniversityDbApp.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.EntityFrameworkCore;
+using UniversityDbApp.Data;
 using UniversityDbApp.Models;
 using UniversityDbApp.ViewModels;
 
@@ -10,16 +13,24 @@ public class AccountController : Controller
 {
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly SignInManager<ApplicationUser> _signInManager;
+    private readonly AppDbContext _context;
+    private readonly ILogger<AccountController> _logger;
+    private readonly ProfileImageService _profileImages;
 
     public AccountController(
         UserManager<ApplicationUser> userManager,
-        SignInManager<ApplicationUser> signInManager)
+        SignInManager<ApplicationUser> signInManager,
+        AppDbContext context,
+        ILogger<AccountController> logger,
+        ProfileImageService profileImages)
     {
         _userManager = userManager;
         _signInManager = signInManager;
+        _context = context;
+        _logger = logger;
+        _profileImages = profileImages;
     }
 
-    // Тіркелу бетін ашу
     [HttpGet]
     [AllowAnonymous]
     public IActionResult Register()
@@ -27,15 +38,27 @@ public class AccountController : Controller
         return View();
     }
 
-    // Пайдаланушыны тіркеу
     [HttpPost]
     [AllowAnonymous]
     [ValidateAntiForgeryToken]
+    [RequestSizeLimit(3 * 1024 * 1024)]
     public async Task<IActionResult> Register(
         RegisterViewModel model)
     {
         if (!ModelState.IsValid)
         {
+            return View(model);
+        }
+
+        var imageError = await _profileImages
+            .ValidateAsync(model.ProfileImage);
+
+        if (imageError != null)
+        {
+            ModelState.AddModelError(
+                nameof(model.ProfileImage),
+                imageError);
+
             return View(model);
         }
 
@@ -53,56 +76,124 @@ public class AccountController : Controller
             return View(model);
         }
 
-        var user = new ApplicationUser
-        {
-            FirstName = model.FirstName.Trim(),
-            LastName = model.LastName.Trim(),
-            Email = email,
-            UserName = email
-        };
+        string? savedImagePath = null;
+        bool committed = false;
 
-        var result = await _userManager
-            .CreateAsync(user, model.Password);
+        await using var transaction =
+            await _context.Database.BeginTransactionAsync();
 
-        if (!result.Succeeded)
+        try
         {
-            foreach (var error in result.Errors)
+            var user = new ApplicationUser
             {
+                FirstName = model.FirstName.Trim(),
+                LastName = model.LastName.Trim(),
+                Email = email,
+                UserName = email
+            };
+
+            var result = await _userManager
+                .CreateAsync(user, model.Password);
+
+            if (!result.Succeeded)
+            {
+                await transaction.RollbackAsync();
+
+                foreach (var error in result.Errors)
+                {
+                    ModelState.AddModelError(
+                        string.Empty,
+                        error.Description);
+                }
+
+                return View(model);
+            }
+
+            var roleResult = await _userManager
+                .AddToRoleAsync(user, "Student");
+
+            if (!roleResult.Succeeded)
+            {
+                await transaction.RollbackAsync();
+
                 ModelState.AddModelError(
                     string.Empty,
-                    error.Description);
+                    "Рөл тағайындау мүмкін болмады.");
+
+                return View(model);
             }
 
-            return View(model);
-        }
-
-        var roleResult = await _userManager
-            .AddToRoleAsync(user, "Student");
-
-        if (!roleResult.Succeeded)
-        {
-            var deleteResult = await _userManager
-                .DeleteAsync(user);
-
-            if (!deleteResult.Succeeded)
+            if (model.ProfileImage != null)
             {
-                throw new InvalidOperationException(
-                    "Тіркелуді кері қайтару мүмкін болмады.");
+                savedImagePath = await _profileImages
+                    .SaveAsync(model.ProfileImage);
             }
+
+            var student = new Student
+            {
+                FirstName = user.FirstName,
+                LastName = user.LastName,
+                Specialty = model.Specialty.Trim(),
+                ApplicationUserId = user.Id,
+                ProfileImagePath = savedImagePath
+            };
+
+            _context.Students.Add(student);
+
+            await _context.SaveChangesAsync();
+
+            await transaction.CommitAsync();
+            committed = true;
+
+            TempData["Success"] =
+                "Тіркелу сәтті аяқталды!";
+
+            return RedirectToAction("Login");
+        }
+        catch (Exception ex)
+        {
+            if (committed)
+            {
+                _logger.LogError(ex,
+                    "Тіркелу аяқталды, бірақ кейін қате шықты.");
+
+                return RedirectToAction("Login");
+            }
+
+            try
+            {
+                await transaction.RollbackAsync();
+            }
+            catch (Exception rollbackError)
+            {
+                _logger.LogError(rollbackError,
+                    "Транзакцияны кері қайтару қатесі.");
+
+                throw;
+            }
+
+            try
+            {
+                _profileImages.Delete(savedImagePath);
+            }
+            catch (Exception cleanupError)
+            {
+                _logger.LogError(cleanupError,
+                    "Суретті тазалау кезінде қате шықты.");
+            }
+
+
+            _logger.LogError(ex,
+                "Студентті тіркеу кезінде қате шықты.");
 
             ModelState.AddModelError(
                 string.Empty,
-                "Рөл тағайындау мүмкін болмады.");
+                "Тіркелу мүмкін болмады. Қайталап көріңіз.");
 
             return View(model);
         }
-
-        TempData["Success"] = "Тіркелу сәтті аяқталды!";
-
-        return RedirectToAction("Login");
     }
 
-    // Жүйеге кіру бетін ашу
     [HttpGet]
     [AllowAnonymous]
     public IActionResult Login()
@@ -110,7 +201,6 @@ public class AccountController : Controller
         return View();
     }
 
-    // Жүйеге кіру
     [HttpPost]
     [AllowAnonymous]
     [ValidateAntiForgeryToken]
@@ -149,7 +239,6 @@ public class AccountController : Controller
         return View(model);
     }
 
-    // Жүйеден шығу
     [HttpPost]
     [Authorize]
     [ValidateAntiForgeryToken]
@@ -160,7 +249,6 @@ public class AccountController : Controller
         return RedirectToAction("Login");
     }
 
-    // Рұқсат берілмеген бет
     [HttpGet]
     [AllowAnonymous]
     public IActionResult AccessDenied()
